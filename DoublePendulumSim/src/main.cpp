@@ -4,7 +4,7 @@
 const int WIDTH = 1920;
 const int HEIGHT = 1080;
 const int ballRadius = 10;
-
+bool isPaused;
 Vector2 startPos = (Vector2){0.5f*WIDTH,0.5f*HEIGHT};
 const float g = 9.81f;
 
@@ -49,13 +49,12 @@ public:
         den = length[1]*(2*mass[0]+mass[1] -mass[1]*cosf(2*theta[0]-2*theta[1]));
         theta_a[1] = num1*(num2 + num3 + num4) / den;
 
-        
         theta_v[0] += theta_a[0] * deltaTime; 
         theta[0] += theta_v[0] *deltaTime; 
         theta_v[1] += theta_a[1] * deltaTime; 
         theta[1] += theta_v[1] * deltaTime; 
-
     }    
+    
 };
 
 int main() 
@@ -68,23 +67,43 @@ int main()
     int pendAmount = 20;
     std::vector<DoublePendulum> pendulums;
     pendulums.reserve(pendAmount);
-    float sAngle = 180.f;
-    float sAngleOffSet = 0.1f;
+    float sAngle = 180.0f;
+    float sAngleOffSet = 0.001f;
     for (int i = 0; i < pendAmount; i++){
-        pendulums.emplace_back(sAngle, sAngle-i*sAngleOffSet);
+        pendulums.emplace_back(sAngle, sAngle-i*sAngleOffSet-sAngleOffSet);
+    }
+
+    isPaused = true;
+    
+    while (!IsKeyPressed(KEY_SPACE) && !WindowShouldClose()){
+        BeginDrawing();
+            ClearBackground(BLACK);
+            DrawText("Press SPACE to Start", 10, 10, 30, BLUE);            
+        EndDrawing();
     }
     
     while (!WindowShouldClose())
-    {
+    {     
+        if(IsKeyPressed(KEY_SPACE)){
+            isPaused = !isPaused;
+        } 
+        if(IsKeyPressed(KEY_R)){
+            isPaused = false;
+            pendulums.clear();
+            for (int i = 0; i < pendAmount; i++){
+                pendulums.emplace_back(sAngle, sAngle-i*sAngleOffSet-sAngleOffSet);
+            }
+        }
         float deltaTime =  GetFrameTime();
         BeginDrawing();
             ClearBackground(BLACK);
-            
+            DrawText("SPACE - Pause/Resume    R - Restart", 10,10,30,BLUE);
             for (auto& dp : pendulums){
-                dp.move_pendulum(deltaTime);
+                if(!isPaused){
+                    dp.move_pendulum(deltaTime);
+                }
                 dp.draw_pendulum();
             }
-            
         EndDrawing();
     }
     
