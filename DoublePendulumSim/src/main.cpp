@@ -1,5 +1,6 @@
 #include <raylib.h>
 #include <math.h>
+#include <vector>
 const int WIDTH = 1920;
 const int HEIGHT = 1080;
 const int ballRadius = 10;
@@ -64,14 +65,25 @@ int main()
     
     InitWindow(screenWidth, screenHeight, "Double Pendulum Simulation Raylib");
     SetTargetFPS(60);
-    DoublePendulum dp1(180.0f, 179.0f);
+    int pendAmount = 20;
+    std::vector<DoublePendulum> pendulums;
+    pendulums.reserve(pendAmount);
+    float sAngle = 180.f;
+    float sAngleOffSet = 0.1f;
+    for (int i = 0; i < pendAmount; i++){
+        pendulums.emplace_back(sAngle, sAngle-i*sAngleOffSet);
+    }
+    
     while (!WindowShouldClose())
     {
         float deltaTime =  GetFrameTime();
         BeginDrawing();
             ClearBackground(BLACK);
-            dp1.move_pendulum(deltaTime);
-            dp1.draw_pendulum();
+            
+            for (auto& dp : pendulums){
+                dp.move_pendulum(deltaTime);
+                dp.draw_pendulum();
+            }
             
         EndDrawing();
     }
